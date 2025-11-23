@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jigsaw Acertijos de Lógica - Control Máscara</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #ff0000;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 3em;
+            text-shadow: 0 0 15px #ff0000;
+            margin-bottom: 30px;
+        }
+        .riddle {
+            display: none;
+            font-size: 1.5em;
+            margin: 30px 0;
+            padding: 0 30px;
+            line-height: 1.6;
+        }
+        ul {
+            text-align: left;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        input {
+            display: inline-block;
+            text-align: left;
+        }
+        input {
+            background: #111;
+            color: #0f0;
+            border: 2px solid #ff0000;
+            padding: 12px;
+            font-size: 1.8em;
+            width: 80px;
+            text-transform: uppercase;
+            text-align: center;
+            margin: 15px 10px;
+            border-radius: 8px;
+        }
+        button {
+            background: #ff0000;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.4em;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        button:hover { background: #cc0000; }
+        #start-button {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            padding: 25px 50px;
+            background: #ff0000;
+            color: #000;
+            border: none;
+            cursor: pointer;
+            border-radius: 15px;
+            box-shadow: 0 0 20px #ff0000;
+        }
+        #start-button:hover { background: #ff4444; }
+        #status {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+        }
+        #background-image {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('assets/images/background.jpeg') center/cover no-repeat;
+            opacity: 0.25;
+            z-index: -2;
+        }
+        #scare-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+        }
+        #scare-image { max-width: 90%; max-height: 90%; }
+    </style>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div id="background-image"></div>
+    <button id="start-button" onclick="startGame()">INICIAR JUEGO</button>
+    <div id="status">Estado: Esperando inicio...</div>
+
+    <div class="container" id="game-container" style="display:none;">
+        <h1>JIGSAW: 5 ACERTIJOS DE LÓGICA</h1>
+
+        <div id="riddle-1" class="riddle">
+            <p><strong>Acertijo 1 (Nivel 3/10)</strong><br>¿Qué tiene cuello pero no cabeza, cuerpo pero no piernas, y brazos pero no manos?</p>
+            <ul>
+                <li>A) Una botella</li>
+                <li>B) Una camisa</li>
+                <li>C) Un árbol</li>
+                <li>D) Un fantasma</li>
+            </ul>
+            <input type="text" id="answer-1" maxlength="1" placeholder="?">
+            <button onclick="checkAnswer(1)">Responder</button>
+        </div>
+
+        <div id="riddle-2" class="riddle">
+            <p><strong>Acertijo 2 (Nivel 5/10)</strong><br>Un pastor debe cruzar un río con lobo, cabra y col. Solo cabe él + una cosa en el bote. La cabra no puede quedarse sola con la col ni el lobo con la cabra. ¿Qué lleva primero?</p>
+            <ul>
+                <li>A) Lobo</li>
+                <li>B) Col</li>
+                <li>C) Cabra</li>
+                <li>D) Se queda</li>
+            </ul>
+            <input type="text" id="answer-2" maxlength="1" placeholder="?">
+            <button onclick="checkAnswer(2)">Responder</button>
+        </div>
+
+        <div id="riddle-3" class="riddle">
+            <p><strong>Acertijo 3 (Nivel 6/10)</strong><br>Tengo ciudades pero no casas, bosques pero no árboles, ríos pero no agua. ¿Qué soy?</p>
+            <ul>
+                <li>A) Un sueño</li>
+                <li>B) Un mapa</li>
+                <li>C) Foto satélite</li>
+                <li>D) Internet</li>
+            </ul>
+            <input type="text" id="answer-3" maxlength="1" placeholder="?">
+            <button onclick="checkAnswer(3)">Responder</button>
+        </div>
+
+        <div id="riddle-4" class="riddle">
+            <p><strong>Acertijo 4 (Nivel 7/10)</strong><br>Una mujer tiene 5 hijas. Cada hija tiene un hermano. ¿Cuántos hijos tiene en total?</p>
+            <ul>
+                <li>A) 5</li>
+                <li>B) 6</li>
+                <li>C) 10</li>
+                <li>D) 11</li>
+            </ul>
+            <input type="text" id="answer-4" maxlength="1" placeholder="?">
+            <button onclick="checkAnswer(4)">Responder</button>
+        </div>
+
+        <div id="riddle-5" class="riddle">
+            <p><strong>Acertijo 5 (Nivel 8/10)</strong><br>Sales de casa y das 4 vueltas completas a la manzana en el mismo sentido. Al volver a tu puerta… alguien te está esperando. ¿Quién?</p>
+            <ul>
+                <li>A) Un vecino</li>
+                <li>B) Tu sombra</li>
+                <li>C) Tú mismo</li>
+                <li>D) Nadie</li>
+            </ul>
+            <input type="text" id="answer-5" maxlength="1" placeholder="?">
+            <button onclick="checkAnswer(5)">Responder</button>
+        </div>
+    </div>
+
+    <div id="scare-overlay" onclick="hideScare()">
+        <img id="scare-image" src="assets/images/scare.jpeg" alt="¡Susto!">
+    </div>
+
+    <!-- Audios -->
+    <audio id="background-music" loop><source src="assets/audio/background.mp3" type="audio/mpeg"></audio>
+    <audio id="welcome-audio"><source src="assets/audio/welcome.mp3" type="audio/mpeg"></audio>
+    <audio id="riddle-1-audio"><source src="assets/audio/riddle1.mp3" type="audio/mpeg"></audio>
+    <audio id="riddle-2-audio"><source src="assets/audio/riddle2.mp3" type="audio/mpeg"></audio>
+    <audio id="riddle-3-audio"><source src="assets/audio/riddle3.mp3" type="audio/mpeg"></audio>
+    <audio id="riddle-4-audio"><source src="assets/audio/riddle4.mp3" type="audio/mpeg"></audio>
+    <audio id="riddle-5-audio"><source src="assets/audio/riddle5.mp3" type="audio/mpeg"></audio>
+    <audio id="error-audio"><source src="assets/audio/error.mp3" type="audio/mpeg"></audio>
+    <audio id="success-audio"><source src="assets/audio/success.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        // === CONFIGURACIÓN FIREBASE ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAII4zKzpv8FiRu4mtO0SPCbdf2bTzQmi4",
+            authDomain: "esp32firebasetest-8cf49.firebaseapp.com",
+            databaseURL: "https://esp32firebasetest-8cf49-default-rtdb.firebaseio.com",
+            projectId: "esp32firebasetest-8cf49",
+            storageBucket: "esp32firebasetest-8cf49.appspot.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Respuestas correctas (en minúscula)
+        const answers = { 1: 'b', 2: 'c', 3: 'b', 4: 'b', 5: 'b' };
+        let currentRiddle = 1;
+
+        function startGame() {
+            document.getElementById('start-button').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            document.getElementById('status').innerText = 'Estado: Conectando con máscara...';
+
+            // Autenticación (puedes quitarla si ya usas reglas públicas)
+            firebase.auth().signInWithEmailAndPassword("ryzzvass999@gmail.com", "idiedforyou")
+                .then(() => db.ref('circuito/estado').set('ON'))
+                .then(() => document.getElementById('status').innerText = 'Estado: ¡Juega o sufre!')
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('status').innerText = 'Sin conexión Firebase (funciona offline)';
+                });
+
+            // Música de fondo
+            document.getElementById('background-music').play().catch(() => {});
+
+            // Bienvenida + primer acertijo
+            const welcome = document.getElementById('welcome-audio');
+            welcome.play().catch(() => {});
+            welcome.onended = () => showRiddle(1);
+        }
+
+        function showRiddle(n) {
+            // Ocultar todos
+            document.querySelectorAll('.riddle').forEach(r => r.style.display = 'none');
+            document.getElementById(`riddle-${n}`).style.display = 'block';
+
+            // Reproducir audio del acertijo
+            const audio = document.getElementById(`riddle-${n}-audio`);
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play().catch(() => {});
+            }
+        }
+
+        function checkAnswer(n) {
+            const input = document.getElementById(`answer-${n}`).value.trim().toLowerCase();
+            if (input === answers[n]) {
+                document.getElementById('success-audio').play().catch(() => {});
+                document.getElementById(`riddle-${n}`).style.display = 'none';
+                currentRiddle++;
+                if (currentRiddle > 5) {
+                    completeGame();
+                } else {
+                    showRiddle(currentRiddle);
+                }
+            } else {
+                showScare();
+            }
+        }
+
+        function showScare() {
+            document.getElementById('error-audio').play().catch(() => {});
+            document.getElementById('scare-overlay').style.display = 'flex';
+            setTimeout(hideScare, 2000); // se quita solo después de 2 segundos
+        }
+
+        function hideScare() {
+            document.getElementById('scare-overlay').style.display = 'none';
+        }
+
+        function completeGame() {
+            document.getElementById('success-audio').play().catch(() => {});
+            db.ref('circuito/boca').set('OPEN')
+                .then(() => document.getElementById('status').innerText = 'Boca abierta - ¡LIBRE!')
+                .catch(() => document.getElementById('status').innerText = '¡Ganaste! (sin conexión)');
+            alert('¡ENHORABUENA! La máscara abre su boca. Escapaste... por ahora.');
+        }
+    </script>
+</body>
+</html>
